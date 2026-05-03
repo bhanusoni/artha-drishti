@@ -1,0 +1,24 @@
+# Data fetching
+yfinance>=0.2.40
+sec-edgar-downloader>=5.0.4
+requests>=2.32.3
+
+# Document parsing
+pdfplumber>=0.11.4
+
+# LLM
+ollama>=0.3.3
+
+# Notifications
+python-telegram-bot>=21.5
+
+# Scheduling
+apscheduler>=3.10.4
+
+# Config / env
+python-dotenv>=1.0.1
+
+# sqlite3 is stdlib — no install needed
+
+# Testing
+pytest>=8.3.3
