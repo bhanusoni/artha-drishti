@@ -1,4 +1,4 @@
-# EarningsIQ
+# ArthaDrishti
 > Your portfolio's earnings analyst — local, private, and delivered before the market opens.
 
 ## The problem
@@ -17,7 +17,7 @@ completely different — and no off-the-shelf tool knows that.
 ## What it does
 
 - Monitors your portfolio tickers daily and detects new earnings reports automatically
-- Downloads the full report (SEC EDGAR for US stocks, IR pages for Indian stocks)
+- Downloads the full report (SEC EDGAR for US stocks, BSE filings for Indian stocks)
 - Runs a local LLM (Ollama) to extract revenue growth, EPS beat/miss, and forward guidance
 - Generates a personalised **Hold / Trim / Exit** verdict anchored to your buy price
 - Delivers a clean digest to Telegram at 08:00 every morning — zero cloud, zero cost
@@ -29,7 +29,7 @@ See ARCHITECTURE.md — diagram coming in Phase 3.
 ## Design decisions
 
 **Why BUSL over MIT**
-EarningsIQ is personal tooling that required real investment to build. BUSL keeps it free
+ArthaDrishti is personal tooling that required real investment to build. BUSL keeps it free
 for personal use while ensuring commercial SaaS products built on top require a conversation.
 
 **Why local-first / Ollama**
@@ -47,13 +47,16 @@ This runs on a laptop. SQLite has zero ops overhead, survives sleep/wake cycles,
 dataset (50 tickers × 4 quarters × a few KB of LLM output) will never stress it.
 
 **Cache strategy: document → LLM response**
-PDFs are parsed once and the text is cached. LLM responses are cached by (ticker, report_date).
-Re-running the scheduler on the same day makes zero additional LLM calls.
+PDFs are parsed once and the extracted text is stored as a sidecar file. LLM responses are
+cached by (ticker, report_date) in SQLite. Re-running the pipeline on the same day makes
+zero additional downloads or LLM calls.
 
 ## What is deliberately deferred and why
 
 | Feature | Deferred to | Reason |
 |---|---|---|
+| BSE scrip-code mapping | Phase 2 | Requires a lookup table; pipeline structure proven first |
+| LLM analyst and verdict | Phase 3 | Clean text extraction must be solid before LLM work |
 | Multi-agent supervisor | Phase 5 | Premature before prompts are stable |
 | Email delivery | Phase 6 | Telegram covers the MVP notification need |
 | Web UI dashboard | Phase 7 | CLI + Telegram is sufficient for personal use |
@@ -63,29 +66,58 @@ Re-running the scheduler on the same day makes zero additional LLM calls.
 ## Quickstart
 
 ```bash
-git clone <repo-url> earningsiq
-cd earningsiq
-make setup          # creates venv, installs deps, copies .env.example → .env
+git clone <repo-url> artha-drishti
+cd artha-drishti
+make setup
 cp config/portfolio.csv.example config/portfolio.csv
 # edit config/portfolio.csv with your tickers and buy prices
 # edit .env with your Telegram bot token and Ollama model
 make run
 ```
 
+## Project structure
+
+```
+artha-drishti/
+├── artha_drishti/
+│   ├── config.py              ← singleton config loaded from .env
+│   ├── main.py                ← pipeline entry point
+│   ├── portfolio.py           ← CSV loader and validator
+│   ├── earnings_calendar.py   ← yfinance earnings calendar
+│   ├── fetcher.py             ← report downloader (BSE / SEC EDGAR)
+│   ├── extractor.py           ← PDF/TXT → clean text
+│   ├── scheduler.py           ← APScheduler daily job
+│   ├── db/
+│   │   ├── connection.py      ← SQLite context manager + migrations
+│   │   ├── processed_reports_repo.py
+│   │   └── run_log_repo.py
+│   └── utils/
+│       ├── logger.py          ← centralised logging
+│       └── pipeline.py        ← stage decorator
+├── config/
+│   └── portfolio.csv.example
+├── tests/
+├── data/                      ← reports and SQLite DB (git-ignored)
+├── logs/                      ← run logs (git-ignored)
+├── Makefile
+├── requirements.txt
+└── .env.example
+```
+
 ## Roadmap
 
-| Phase | Description |
-|---|---|
-| 0 | Foundation — project skeleton, config, Makefile (current) |
-| 1 | Portfolio loader and earnings calendar (yfinance) |
-| 2 | Report fetcher — SEC EDGAR + IR page fallback |
-| 3 | LLM pipeline — Ollama analyst and verdict agents |
-| 4 | Telegram notification and APScheduler daily trigger |
-| 5 | Multi-agent supervisor for parallel ticker processing |
-| 6 | Email fallback notification |
-| 7 | Local web dashboard (FastAPI + HTMX) |
-| 8 | Broker API read integration (Zerodha Kite) |
-| 9 | Multi-portfolio and multi-user support |
+| Phase | Status | Description |
+|---|---|---|
+| 0 | Done | Project skeleton — config, Makefile, folder structure |
+| 1 | Done | Data pipeline — portfolio loader, earnings calendar, fetcher, extractor |
+| 2 | Next | BSE scrip-code mapping and report download for Indian stocks |
+| 3 | Planned | LLM pipeline — Ollama analyst and verdict agents |
+| 4 | Planned | Telegram notification and APScheduler daily trigger |
+| 5 | Planned | Multi-agent supervisor for parallel ticker processing |
+| 6 | Planned | Email fallback notification |
+| 7 | Planned | Local web dashboard (FastAPI + HTMX) |
+| 8 | Planned | Broker API read integration (Zerodha Kite) |
+| 9 | Planned | Multi-portfolio and multi-user support |
 
 ## License
 
