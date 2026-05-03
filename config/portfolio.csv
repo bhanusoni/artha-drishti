@@ -1,0 +1,6 @@
+ticker,buy_price,quantity,exchange,buy_date,notes
+INFY.NS,1420.50,50,NSE,2023-03-15,Core IT holding
+HDFCBANK.NS,1635.00,30,NSE,2022-11-10,Banking anchor position
+TCS.NS,3480.75,20,NSE,2023-01-22,Large-cap IT
+RELIANCE.NS,2510.00,25,NSE,2022-08-05,Conglomerate diversifier
+WIPRO.NS,445.25,100,NSE,2023-06-01,Mid-weight IT hedge

@@ -1,9 +1,9 @@
 .PHONY: setup ensure-uv run test clean help
 
 help:
-	@echo "EarningsIQ — available targets:"
+	@echo "ArthaDrishti — available targets:"
 	@echo "  make setup   Create venv, install dependencies, copy .env.example"
-	@echo "  make run     Run the EarningsIQ entry point"
+	@echo "  make run     Run the ArthaDrishti pipeline"
 	@echo "  make test    Run the test suite with pytest"
 	@echo "  make clean   Remove caches, venv, and build artefacts"
 
@@ -21,10 +21,10 @@ setup: ensure-uv
 	@echo "Setup complete. Edit .env and config/portfolio.csv before running."
 
 run:
-	uv run python earningsiq/main.py
+	PYTHONPATH=. uv run python artha_drishti/main.py
 
 test:
-	uv run pytest tests/ -v
+	PYTHONPATH=. uv run pytest tests/ -v
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
